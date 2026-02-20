@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Kanban</title>
+<link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.0/css/all.min.css" rel="stylesheet">
+<style>
+:root {
+  --bg-main: #161822;
+  --bg-sidebar: #202331;
+  --bg-card: #2b2f42;
+  --text-main: #ffffff;
+  --text-muted: #8b90b4;
+  --accent: #7c5dfa;
+}
+
+body.light {
+  --bg-main: #f4f6ff;
+  --bg-sidebar: #ffffff;
+  --bg-card: #ffffff;
+  --text-main: #000;
+  --text-muted: #555;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+  font-family: Inter, sans-serif;
+}
+
+body {
+  display: flex;
+  height: 100vh;
+  background: var(--bg-main);
+  color: var(--text-main);
+  transition: 0.3s;
+}
+
+.sidebar {
+  width: 250px;
+  padding: 30px 20px;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  transition: 0.3s;
+}
+
+.sidebar.hidden {
+  width: 0;
+  padding: 0;
+  overflow: hidden;
+}
+
+.logo {
+  font-size: 22px;
+  font-weight: bold;
+  margin-bottom: 40px;
+}
+
+.logo span {
+  color: #7c5dfa;
+}
+.menu h4 {
+  font-size: 12px;
+  margin-bottom: 15px;
+  color: var(--text-muted);
+}
+
+.board-item {
+  padding: 12px;
+  border-radius: 10px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.board-item.active {
+  background: var(--accent);
+  color: #fff;
+}
+
+.board-item:hover {
+  background: #2f334a;
+}
+
+.new-board {
+  color: var(--accent);
+  margin-top: 10px;
+  cursor: pointer;
+}
+
+.theme-toggle {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-bottom: 20px;
+}
+
+.switch {
+  position: relative;
+  width: 50px;
+  height: 24px;
+}
+
+
+.slider {
+  position: absolute;
+  cursor: pointer;
+  inset: 0;
+  background-color: #444;
+  border-radius: 34px;
+  transition: 0.3s;
+}
+
+.slider:before {
+  content: "";
+  position: absolute;
+  height: 18px;
+  width: 18px;
+  left: 3px;
+  top: 3px;
+  background-color: white;
+  border-radius: 50%;
+  transition: 0.3s;
+}
+
+input:checked + .slider {
+  background-color: var(--accent);
+}
+
+input:checked + .slider:before {
+  transform: translateX(26px);
+}
+
+.hide-sidebar {
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+
+.main {
+  flex: 1;
+  padding: 30px 40px;
+  overflow-x: auto;
+}
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 40px;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 15px;
+}
+
+.add-task {
+  background: var(--accent);
+  border: none;
+  padding: 12px 20px;
+  border-radius: 25px;
+  color: #fff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.menu-dots {
+  font-size: 20px;
+  cursor: pointer;
+}
+
+
+.columns {
+  display: flex;
+  gap: 30px;
+}
+
+.column {
+  min-width: 280px;
+}
+
+.column h3 {
+  font-size: 12px;
+  margin-bottom: 20px;
+  color: var(--text-muted);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+}
+
+.todo-dot { background: #49c4e5; }
+.doing-dot { background: #8471f2; }
+.done-dot { background: #67e2ae; }
+
+.card {
+  background: var(--bg-card);
+  padding: 18px;
+  border-radius: 12px;
+  margin-bottom: 20px;
+  cursor: grab;
+  transition: 0.2s;
+}
+
+.card:hover {
+  transform: translateY(-3px);
+}
+
+.card h4 {
+  font-size: 15px;
+  margin-bottom: 8px;
+}
+
+.card p {
+  font-size: 12px;
+  color: var(--text-muted);
+}
+
+.new-column {
+  min-width: 280px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text-muted);
+  font-weight: 600;
+  cursor: pointer;
+}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div>
+   <div class="logo"><span>III</span> kanban</div>
+    <div class="menu">
+      <h4>ALL BOARDS (3)</h4>
+
+      <div class="board-item active">
+        <i class="fa-solid fa-table-columns"></i>
+        Platform Launch
+      </div>
+
+      <div class="board-item">
+        <i class="fa-solid fa-table-columns"></i>
+        Marketing Plan
+      </div>
+
+      <div class="board-item">
+        <i class="fa-solid fa-table-columns"></i>
+        Roadmap
+      </div>
+
+      <div class="board-item">
+      <i class="fa-solid fa-table-columns"></i>
+      <div class="new-board">+ Create New Board</div>
+      </div>
+    </div>
+  </div>
+
+  <div>
+    <div class="theme-toggle">
+      <i class="fa-solid fa-moon"></i>
+      <label class="switch">
+        <input type="checkbox" id="themeSwitch">
+        <span class="slider"></span>
+      </label>
+      <i class="fa-solid fa-sun"></i>
+    </div>
+
+    <div class="hide-sidebar" onclick="toggleSidebar()">
+      <i class="fa-solid fa-eye-slash"></i>
+      Hide Sidebar
+    </div>
+  </div>
+</div>
+
+<div class="main">
+  <div class="topbar">
+    <h1>Platform Launch</h1>
+
+    <div class="top-actions">
+      <button class="add-task" onclick="addTask()">+ Add New Task</button>
+      <i class="fa-solid fa-ellipsis-vertical menu-dots"></i>
+    </div>
+  </div>
+
+  <div class="columns">
+
+    <div class="column" data-column="todo">
+      <h3><span class="dot todo-dot"></span> TODO (4)</h3>
+
+      <div class="card">
+        <h4>Build UI for onboarding flow</h4>
+        <p>0 of 3 subtasks</p>
+      </div>
+
+      <div class="card">
+        <h4>Build UI for search</h4>
+        <p>0 of 1 subtasks</p>
+      </div>
+
+      <div class="card">
+        <h4>Build settings UI</h4>
+        <p>0 of 2 subtasks</p>
+      </div>
+
+         <div class="card">
+        <h4>QA and test all major user journeys</h4>
+        <p>0 of 2 subtasks</p>
+      </div>
+    </div>
+
+    <div class="column">
+      <h3><span class="dot doing-dot"></span> DOING (2)</h3>
+
+      <div class="card">
+        <h4>Design settings and search pages</h4>
+        <p>1 of 3 subtasks</p>
+      </div>
+
+      <div class="card">
+        <h4>Add account management endpoints</h4>
+        <p>2 of 3 subtasks</p>
+      </div>
+
+        <div class="card">
+        <h4>Design onboarding flow</h4>
+        <p>1 of 3 substasks</p>
+      </div>
+
+        <div class="card">
+        <h4>Add search enpoints</h4>
+        <p>1of 2 substasks</p>
+      </div>
+
+        <div class="card">
+        <h4>Add authentication endpoints</h4>
+        <p>1 of 2 substasks</p>
+      </div>
+
+        <div class="card">
+        <h4>Research pricing points of various competitors and trial different <br> business models</h4>
+        <p>1 of 3 subtasks</p>
+      </div>
+    </div>
+
+    <div class="column">
+      <h3><span class="dot done-dot"></span> DONE (2)</h3>
+
+      <div class="card">
+        <h4>Conduct 5 wireframe tests</h4>
+        <p>1 of 1 subtasks</p>
+      </div>
+
+      <div class="card">
+        <h4>Create wireframe prototype</h4>
+        <p>1 of 1 subtasks</p>
+      </div>
+
+        <div class="card">
+        <h4>Review results of usability tests and iterate</h4>
+        <p>1 of 1 subtasks</p>
+      </div>
+
+        <div class="card">
+        <h4>Create paper prototypes and <br> conduct 10 usability tests with potential customers</h4>
+        <p>1 of 1 subtasks</p>
+      </div>
+
+        <div class="card">
+        <h4>Market discovery</h4>
+        <p>1 of 1 subtasks</p>
+      </div>
+
+        <div class="card">
+        <h4>Competitor analysis</h4>
+        <p>1 of 1 subtasks</p>
+      </div>
+
+        <div class="card">
+        <h4>Research the market</h4>
+        <p>1 of 1 subtasks</p>
+      </div>
+    </div>
+
+    <div class="new-column">
+      + New Column
+    </div>
+
+  </div>
+</div>
+
+<script>
+function toggleSidebar() {
+  document.querySelector(".sidebar").classList.toggle("hidden");
+}
+
+document.getElementById("themeSwitch").addEventListener("change", function() {
+  document.body.classList.toggle("light");
+});
+</script>
+
+</body>
+</html>
